@@ -396,6 +396,7 @@ def get_vm_info(virtual_machine):
         device.macAddress
         for device in vm_hardware.device
         if isinstance(device, vim.vm.device.VirtualEthernetCard)
+        and device.macAddress
     ]
     vm_mac = ", ".join(vm_macs) if vm_macs else "n/a"
 
