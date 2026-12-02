@@ -1,9 +1,15 @@
 """Config flow for esxi_stats integration."""
 
 import logging
+from typing import Any
 
 import voluptuous as vol
-from homeassistant import config_entries
+from homeassistant.config_entries import (
+    HANDLERS,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.core import callback
 
 from .const import (
@@ -35,8 +41,8 @@ def _as_bool(value, default=False):
     return bool(value)
 
 
-@config_entries.HANDLERS.register(DOMAIN)
-class ESXiStatsFlowHandler(config_entries.ConfigFlow):
+@HANDLERS.register(DOMAIN)
+class ESXiStatsFlowHandler(ConfigFlow):
     """Config flow for ESXi Stats."""
 
     VERSION = 1
@@ -51,7 +57,9 @@ class ESXiStatsFlowHandler(config_entries.ConfigFlow):
         """Initialize."""
         self._errors = {}
 
-    async def async_step_user(self, user_input={}):  # pylint: disable=dangerous-default-value
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Handle a flow initialized by the user."""
         self._errors = {}
         if self.hass.data.get(DOMAIN):
@@ -83,7 +91,9 @@ class ESXiStatsFlowHandler(config_entries.ConfigFlow):
 
         return await self._show_config_form(user_input)
 
-    async def _show_config_form(self, user_input):
+    async def _show_config_form(
+        self, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         """Show the configuration form to edit location data."""
         # Defaults
         host = ""
@@ -131,7 +141,9 @@ class ESXiStatsFlowHandler(config_entries.ConfigFlow):
             step_id="user", data_schema=vol.Schema(data_schema), errors=self._errors
         )
 
-    async def async_step_import(self, user_input):
+    async def async_step_import(
+        self, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         """Import a config entry.
 
         Special type of import, we're not actually going to store any data.
@@ -160,17 +172,21 @@ class ESXiStatsFlowHandler(config_entries.ConfigFlow):
             return False
 
 
-class ESXiStatsOptionsFlow(config_entries.OptionsFlow):
+class ESXiStatsOptionsFlow(OptionsFlow):
     """Handle ESXi Stats options."""
 
     def __init__(self):
         """Initialize ESXi Stats options flow."""
 
-    async def async_step_init(self, user_input=None):
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Manage ESXi Stats options."""
         return await self.async_step_esxi_options()
 
-    async def async_step_esxi_options(self, user_input=None):
+    async def async_step_esxi_options(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Manage ESXi Stats Options."""
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)

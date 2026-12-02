@@ -657,6 +657,30 @@ async def async_unload_entry(hass, config_entry):
     return True
 
 
+async def async_remove_config_entry_device(hass, config_entry, device_entry) -> bool:
+    """Handle removing a device from the UI."""
+    data = hass.data.get(DOMAIN_DATA, {}).get(config_entry.entry_id)
+    if data is None:
+        return True
+
+    for domain, identifier in device_entry.identifiers:
+        if domain != DOMAIN:
+            continue
+        # The integration's own hub device is keyed by the entry id.
+        if identifier == config_entry.entry_id:
+            return False
+        if identifier.startswith("vm_") and identifier[len("vm_") :] in data.get(
+            "vm", {}
+        ):
+            return False
+        if identifier.startswith("host_") and identifier[len("host_") :] in data.get(
+            "vmhost", {}
+        ):
+            return False
+
+    return True
+
+
 @callback
 def async_update_options(hass, config_entry):
     """Update config entry options"""
