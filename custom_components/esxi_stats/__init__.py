@@ -4,54 +4,54 @@ import logging
 import os
 from datetime import datetime, timedelta
 
-from pyVmomi import vim  # pylint: disable=no-name-in-module
+import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import callback
-from homeassistant.exceptions import ConfigEntryNotReady
-import homeassistant.helpers.config_validation as cv
-from homeassistant.util import Throttle
-
 from homeassistant.const import (
     CONF_HOST,
-    CONF_USERNAME,
     CONF_PASSWORD,
     CONF_PORT,
+    CONF_USERNAME,
     CONF_VERIFY_SSL,
+)
+from homeassistant.const import (
     __version__ as HAVERSION,
 )
-
-from .esxi import (
-    esx_connect,
-    esx_disconnect,
-    check_license,
-    get_host_info,
-    get_datastore_info,
-    get_license_info,
-    get_vm_info,
-    host_pwr,
-    host_pwr_policy,
-    vm_pwr,
-    vm_snap_take,
-    vm_snap_remove,
-    list_esxi_hosts,
-    list_esxi_power_policies,
-)
+from homeassistant.core import callback
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.util import Throttle
+from pyVmomi import vim  # pylint: disable=no-name-in-module
 
 from .const import (
-    AVAILABLE_CMND_VM_SNAP,
-    AVAILABLE_CMND_VM_POWER,
     AVAILABLE_CMND_HOST_POWER,
+    AVAILABLE_CMND_VM_POWER,
+    AVAILABLE_CMND_VM_SNAP,
     COMMAND,
     DEFAULT_OPTIONS,
     DOMAIN,
     DOMAIN_DATA,
+    FORCE,
+    HOST,
     PLATFORMS,
     REQUIRED_FILES,
-    HOST,
     TARGET_HOST,
     VM,
-    FORCE,
+)
+from .esxi import (
+    check_license,
+    esx_connect,
+    esx_disconnect,
+    get_datastore_info,
+    get_host_info,
+    get_license_info,
+    get_vm_info,
+    host_pwr,
+    host_pwr_policy,
+    list_esxi_hosts,
+    list_esxi_power_policies,
+    vm_pwr,
+    vm_snap_remove,
+    vm_snap_take,
 )
 
 _LOGGER = logging.getLogger(__name__)

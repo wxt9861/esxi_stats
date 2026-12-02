@@ -2,7 +2,8 @@
 
 """ESXi commands for ESXi Stats component."""
 import logging
-from pyVim.connect import SmartConnect, Disconnect
+
+from pyVim.connect import Disconnect, SmartConnect
 from pyVmomi import vim, vmodl  # pylint: disable=no-name-in-module
 
 from .const import SUPPORTED_PRODUCTS
