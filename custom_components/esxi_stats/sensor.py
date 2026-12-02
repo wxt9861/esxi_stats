@@ -1,16 +1,17 @@
 """Sensor platform for esxi_stats."""
 import logging
-from string import capwords
 from datetime import timedelta
-from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format_mac
+from string import capwords
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format_mac
+from homeassistant.helpers.entity import Entity
 
 from .const import (
-    DOMAIN,
-    DOMAIN_DATA,
     DEFAULT_NAME,
     DEFAULT_OPTIONS,
+    DOMAIN,
+    DOMAIN_DATA,
     MAP_TO_MEASUREMENT,
 )
 

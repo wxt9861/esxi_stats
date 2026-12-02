@@ -1,15 +1,16 @@
 """Switch platform for ESXi Stats integration."""
 import logging
 from datetime import timedelta
+
 from homeassistant.components.switch import SwitchEntity
 
 from .const import (
     CONF_FORCE_HOST_POWER_OFF,
+    DEFAULT_NAME,
     DOMAIN,
     DOMAIN_DATA,
-    DEFAULT_NAME,
 )
-from .esxi import vm_pwr, host_pwr
+from .esxi import host_pwr, vm_pwr
 
 SCAN_INTERVAL = timedelta(seconds=15)
 

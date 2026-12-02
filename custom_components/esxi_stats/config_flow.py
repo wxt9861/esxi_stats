@@ -1,8 +1,8 @@
 """Config flow for esxi_stats integration."""
 
 import logging
-import voluptuous as vol
 
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 
@@ -12,15 +12,14 @@ from .const import (
     CONF_FORCE_HOST_REBOOT,
     CONF_LIC_STATE,
     CONF_NOTIFY,
-    DOMAIN,
-    DEFAULT_PORT,
+    DATASTORE_STATES,
     DEFAULT_DS_STATE,
     DEFAULT_LIC_STATE,
-    DATASTORE_STATES,
+    DEFAULT_PORT,
+    DOMAIN,
     LICENSE_STATES,
 )
 from .esxi import esx_connect, esx_disconnect
-
 
 _LOGGER = logging.getLogger(__name__)
 

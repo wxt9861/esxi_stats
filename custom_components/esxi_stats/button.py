@@ -1,15 +1,16 @@
 """Button platform for ESXi Stats integration."""
 import logging
 from datetime import datetime
+
 from homeassistant.components.button import ButtonEntity
 
 from .const import (
     CONF_FORCE_HOST_REBOOT,
+    DEFAULT_NAME,
     DOMAIN,
     DOMAIN_DATA,
-    DEFAULT_NAME,
 )
-from .esxi import host_pwr, vm_pwr, vm_snap_take, vm_snap_remove
+from .esxi import host_pwr, vm_pwr, vm_snap_remove, vm_snap_take
 
 _LOGGER = logging.getLogger(__name__)
 
