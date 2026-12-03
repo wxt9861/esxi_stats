@@ -313,7 +313,7 @@ class EsxiStats:
 
                     # Skip licenses without a valid ProductName (will result in product='n/a' in entity)
                     if product_name is None or product_name == "n/a":
-                        _LOGGER.warning("Filtering out invalid license: name='%s', product='%s'", license_name, product_name)
+                        _LOGGER.debug("Filtering out invalid license: name='%s', product='%s'", license_name, product_name)
                         continue
 
                     valid_licenses.append(lic)
@@ -368,6 +368,18 @@ class EsxiStats:
                         if license_key:
                             processed_license_keys.add(license_key)
                         esxi_license_count += 1
+                    elif "vsan" in product_name_lower:
+                        entity_name = "vsan_license"
+                        associated_host = self.host
+
+                        # Mark this license key as processed
+                        if license_key:
+                            processed_license_keys.add(license_key)
+
+                        _LOGGER.debug("Created vSAN license entity")
+                        self.hass.data[DOMAIN_DATA][self.entry]["license"][
+                            entity_name
+                        ] = get_license_info(lic, associated_host)
                     else:
                         # Other/unknown license types
                         _LOGGER.warning("Unknown license product type: '%s' - please report this for better detection", product_name)
@@ -398,7 +410,9 @@ class EsxiStats:
 
                         # Mark this license key as processed
                         if license_key:
-                            processed_license_keys.add(license_key)            # get vm stats
+                            processed_license_keys.add(license_key)
+
+            # get vm stats
             if self.config.get("vm") is True:
                 # create/destroy view objects
                 vm_objview = content.viewManager.CreateContainerView(
@@ -447,7 +461,7 @@ def async_add_services(hass, config_entry):
 
     # Set notify here - but there has to be a better way
     if (
-        "notify" in config_entry.options.keys()
+        "notify" in config_entry.options
         and config_entry.options["notify"] is not None  # noqa: W503
     ):
         notify = config_entry.options["notify"]
