@@ -9,20 +9,11 @@ function StartHomeAssistant {
   cp -r custom_components /config/custom_components/ || echo "Could not copy the custom_component" exit 1
 
   echo "Start Home Assistant"
-  hass -c /config
-}
-
-function UpgradeHomeAssistantDev {
-  python -m pip install --upgrade homeassistant --root-user-action ignore
-}
-
-function SetHomeAssistantVersion {
-  read -p 'Version: ' version
-  python -m pip install --upgrade homeassistant==$version
+  uv run hass -c /config
 }
 
 function HomeAssistantConfigCheck {
-  hass -c /config --script check_config
+  uv run hass -c /config --script check_config
 }
 
 function InstallTabNine {
