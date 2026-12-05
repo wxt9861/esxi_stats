@@ -108,7 +108,7 @@ def get_license_info(lic, host):
         if key.key == "count_disabled":
             expiration = "never"
         if key.key == "expirationHours":
-            expiration = round((key.value / 24))
+            expiration = round(key.value / 24)
 
     if isinstance(expiration, int):
         if expiration > 30:
@@ -163,24 +163,27 @@ def get_cpu_temperature(host, host_name):
             sensor_name = sensor.name.strip()
 
             # Look for exact match with "CPU1 Temp" (case insensitive)
-            if 'CPU' in sensor_name.upper() and 'TEMP' in sensor_name.upper():
-                # Check if sensor has a valid current reading
-                if hasattr(sensor, 'currentReading') and sensor.currentReading is not None:
-                    temp_value = sensor.currentReading
+            if (
+                'CPU' in sensor_name.upper()
+                and 'TEMP' in sensor_name.upper()
+                and hasattr(sensor, 'currentReading')
+                and sensor.currentReading is not None
+            ):
+                temp_value = sensor.currentReading
 
-                    # Apply unit modifier if present
-                    if hasattr(sensor, 'unitModifier'):
-                        unit_mod = sensor.unitModifier.magnitude if hasattr(sensor.unitModifier, 'magnitude') else sensor.unitModifier
-                        if unit_mod:
-                            temp_value = temp_value * (10 ** unit_mod)
+                # Apply unit modifier if present
+                if hasattr(sensor, 'unitModifier'):
+                    unit_mod = sensor.unitModifier.magnitude if hasattr(sensor.unitModifier, 'magnitude') else sensor.unitModifier
+                    if unit_mod:
+                        temp_value = temp_value * (10 ** unit_mod)
 
-                    # Only include reasonable temperature values (0-150°C)
-                    if 0 <= temp_value <= 150:
-                        _LOGGER.debug(
-                            "Found CPU1 temp sensor '%s' on %s: %.1f°C",
-                            sensor.name, host_name, temp_value
-                        )
-                        return round(temp_value, 1)
+                # Only include reasonable temperature values (0-150°C)
+                if 0 <= temp_value <= 150:
+                    _LOGGER.debug(
+                        "Found CPU1 temp sensor '%s' on %s: %.1f°C",
+                        sensor.name, host_name, temp_value
+                    )
+                    return round(temp_value, 1)
 
         _LOGGER.debug("CPU1 Temp sensor not found for %s", host_name)
         return "n/a"
@@ -219,24 +222,27 @@ def get_cpu_fan_speed(host, host_name):
             sensor_name = sensor.name.strip()
 
             # Look for exact match with "CPU_FAN1" (case insensitive)
-            if 'FAN' in sensor_name.upper() and 'CPU' in sensor_name.upper():
-                # Check if sensor has a valid current reading
-                if hasattr(sensor, 'currentReading') and sensor.currentReading is not None:
-                    fan_speed = sensor.currentReading
+            if (
+                'FAN' in sensor_name.upper()
+                and 'CPU' in sensor_name.upper()
+                and hasattr(sensor, 'currentReading')
+                and sensor.currentReading is not None
+            ):
+                fan_speed = sensor.currentReading
 
-                    # Apply unit modifier if present
-                    if hasattr(sensor, 'unitModifier'):
-                        unit_mod = sensor.unitModifier.magnitude if hasattr(sensor.unitModifier, 'magnitude') else sensor.unitModifier
-                        if unit_mod:
-                            fan_speed = fan_speed * (10 ** unit_mod)
+                # Apply unit modifier if present
+                if hasattr(sensor, 'unitModifier'):
+                    unit_mod = sensor.unitModifier.magnitude if hasattr(sensor.unitModifier, 'magnitude') else sensor.unitModifier
+                    if unit_mod:
+                        fan_speed = fan_speed * (10 ** unit_mod)
 
-                    # Only include reasonable fan speed values (0-10000 RPM)
-                    if 0 <= fan_speed <= 10000:
-                        _LOGGER.debug(
-                            "Found CPU_FAN1 sensor '%s' on %s: %.0f RPM",
-                            sensor.name, host_name, fan_speed
-                        )
-                        return round(fan_speed, 0)  # No decimals for RPM
+                # Only include reasonable fan speed values (0-10000 RPM)
+                if 0 <= fan_speed <= 10000:
+                    _LOGGER.debug(
+                        "Found CPU_FAN1 sensor '%s' on %s: %.0f RPM",
+                        sensor.name, host_name, fan_speed
+                    )
+                    return round(fan_speed, 0)  # No decimals for RPM
 
         _LOGGER.debug("CPU_FAN1 sensor not found for %s", host_name)
         return "n/a"
@@ -356,6 +362,19 @@ def get_datastore_info(datastore):
     """Get datastore information."""
     ds_summary = datastore.summary
     ds_name = ds_summary.name.replace(" ", "_").lower()
+    ds_accessible = getattr(ds_summary, "accessible", True)
+    ds_status = "accessible" if ds_accessible else "inaccessible"
+
+    if not ds_accessible or ds_summary.capacity is None:
+        ds_data = {
+            "name": ds_name,
+            "status": ds_status
+        }
+
+        _LOGGER.debug(ds_data)
+
+        return ds_data
+
     ds_capacity = round(ds_summary.capacity / 1073741824, 2)
     ds_freespace = round(ds_summary.freeSpace / 1073741824, 2)
     ds_type = ds_summary.type.lower()
@@ -367,6 +386,7 @@ def get_datastore_info(datastore):
         "total_space_gb": ds_capacity,
         "connected_hosts": len(datastore.host),
         "virtual_machines": len(datastore.vm),
+        "status": ds_status
     }
 
     _LOGGER.debug(ds_data)
@@ -380,16 +400,24 @@ def get_vm_info(virtual_machine):
     vm_sum = virtual_machine.summary
     vm_run = virtual_machine.runtime
     vm_snap = virtual_machine.snapshot
-    vm_hardware = virtual_machine.config.hardware
 
-    vm_name = vm_sum.config.name.replace(" ", "_").lower()
-    vm_proper_name = vm_sum.config.name
-
-    # If a VM configuration is in INVALID state, return Inalid status
-    if vm_conf == "red":
-        vm_data = {"name": vm_name, "status": "Invalid"}
+    connection_state = getattr(vm_run, "connectionState", None)
+    if (
+        vm_conf == "red"
+        or connection_state in ("orphaned", "inaccessible", "invalid")
+        or vm_sum.config is None
+        or virtual_machine.config is None
+    ):
+        name_source = vm_sum.config.name if vm_sum.config else virtual_machine.name
+        vm_name = name_source.replace(" ", "_").lower()
+        status = "Invalid" if vm_conf == "red" else (connection_state or "unavailable")
+        vm_data = {"name": vm_name, "status": status}
         _LOGGER.debug(vm_data)
         return vm_data
+
+    vm_hardware = virtual_machine.config.hardware
+    vm_name = vm_sum.config.name.replace(" ", "_").lower()
+    vm_proper_name = vm_sum.config.name
 
     vm_tools_status = vm_sum.guest.toolsStatus
     vm_used_space = round(vm_sum.storage.committed / 1073741824, 2)
@@ -456,7 +484,7 @@ def get_vm_info(virtual_machine):
             vm_guest_os = vm_sum.guest.guestFullName
         else:
             _LOGGER.debug(
-                ("Unable to return Guest OS Name, using Configured Guest Name instead")
+                "Unable to return Guest OS Name, using Configured Guest Name instead"
             )
             vm_guest_os = vm_sum.config.guestFullName
     else:
@@ -989,6 +1017,7 @@ def vm_snap_remove(
 def task_status(hass, task, command, notify):
     """Check status of running task."""
     from time import sleep
+
     from homeassistant.components import persistent_notification
 
     # Wait while task is in progress

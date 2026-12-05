@@ -263,12 +263,19 @@ class EsxiStats:
                 # Look through object list and get data
                 _LOGGER.debug("Found %s datastore(s)", len(ds_list))
                 for datastore in ds_list:
-                    ds_name = datastore.summary.name.replace(" ", "_").lower()
+                    try:
+                        ds_data = get_datastore_info(datastore)
+                    except Exception as error:  # pylint: disable=broad-except
+                        _LOGGER.warning(
+                            "Skipping datastore (possibly inaccessible): %s",
+                            error,
+                        )
+                        continue
 
-                    _LOGGER.debug("Getting stats for datastore: %s", ds_name)
+                    _LOGGER.debug("Getting stats for datastore: %s", ds_data["name"])
                     self.hass.data[DOMAIN_DATA][self.entry]["datastore"][
-                        ds_name
-                    ] = get_datastore_info(datastore)
+                        ds_data["name"]
+                    ] = ds_data
 
             # get license stats
             if self.config.get("license") is True:
@@ -424,14 +431,20 @@ class EsxiStats:
                 # Look through object list and get data
                 _LOGGER.debug("Found %s VM(s)", len(vm_list))
                 for virtual_machine in vm_list:
-                    vm_name = virtual_machine.summary.config.name.replace(
-                        " ", "_"
-                    ).lower()
+                    try:
+                        vm_data = get_vm_info(virtual_machine)
+                    except Exception as error:  # pylint: disable=broad-except
+                        _LOGGER.warning(
+                            "Skipping VM "
+                            "(possibly invalid, orphaned, or inaccessible): %s",
+                            error,
+                        )
+                        continue
 
-                    _LOGGER.debug("Getting stats for vm: %s", vm_name)
+                    _LOGGER.debug("Getting stats for vm: %s", vm_data["name"])
                     self.hass.data[DOMAIN_DATA][self.entry]["vm"][
-                        vm_name
-                    ] = get_vm_info(virtual_machine)
+                        vm_data["name"]
+                    ] = vm_data
         finally:
             if conn is not None:
                 esx_disconnect(conn)
