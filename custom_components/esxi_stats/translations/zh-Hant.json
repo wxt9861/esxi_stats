@@ -1,0 +1,144 @@
+{
+    "title": "ESXi Stats",
+    "config": {
+        "step": {
+            "user": {
+                "title": "ESXi Stats",
+                "description": "如需設定方面的協助，請參閱：github.com/wxt9861/esxi_stats/blob/master/README.md",
+                "data": {
+                    "host": "IP 位址或主機名稱（FQDN）",
+                    "port": "連接埠",
+                    "username": "使用者名稱",
+                    "password": "密碼",
+                    "verify_ssl": "驗證 SSL 憑證",
+                    "vmhost": "取得主機資訊",
+                    "datastore": "取得資料存放區資訊",
+                    "license": "取得授權資訊",
+                    "vm": "取得虛擬機器資訊",
+                    "notify": "為動作呼叫建立通知"
+                }
+            }
+        },
+        "error": {
+            "communication": "無法使用此設定存取 ESXi，請檢查輸入的值。"
+        },
+        "abort": {
+            "single_instance_allowed": "ESXi Stats 僅允許設定一組。",
+            "already_configured": "此主機／vCenter 已經設定過了。"
+        }
+    },
+    "options": {
+        "step": {
+            "esxi_options": {
+                "data": {
+                    "datastore": "資料存放區狀態屬性",
+                    "license": "授權狀態屬性",
+                    "notify": "為動作呼叫建立通知",
+                    "force_host_power_off": "強制關閉主機電源",
+                    "force_host_reboot": "強制重新啟動主機"
+                },
+                "description": "設定資料存放區與授權感測器的狀態屬性。變更選項後將強制重新載入整合。"
+            }
+        }
+    },
+    "services": {
+        "host_power": {
+            "name": "主機電源",
+            "description": "傳送電源指令至 vCenter／ESXi 主機",
+            "fields": {
+                "host": {
+                    "name": "主機",
+                    "description": "目標主機／vCenter"
+                },
+                "command": {
+                    "name": "指令",
+                    "description": "要對 ESXi 主機執行的電源指令"
+                },
+                "force": {
+                    "name": "強制",
+                    "description": "指定是否不論主機是否處於維護模式，都要將其關機／重新啟動。若為 true，即使仍有虛擬機器在執行或有其他作業正在進行，主機也會被關機／重新啟動。"
+                }
+            }
+        },
+        "host_power_policy": {
+            "name": "主機電源原則",
+            "description": "變更 ESXi 主機的電源原則",
+            "fields": {
+                "host": {
+                    "name": "主機",
+                    "description": "要變更電源原則的主機"
+                },
+                "command": {
+                    "name": "指令",
+                    "description": "要套用的電源原則類型"
+                }
+            }
+        },
+        "vm_power": {
+            "name": "虛擬機器電源",
+            "description": "傳送虛擬機器電源指令至 vCenter／ESXi 主機",
+            "fields": {
+                "host": {
+                    "name": "主機",
+                    "description": "虛擬機器所在的主機／vCenter"
+                },
+                "command": {
+                    "name": "指令",
+                    "description": "要對虛擬機器執行的電源指令"
+                },
+                "vm": {
+                    "name": "虛擬機器",
+                    "description": "虛擬機器名稱"
+                }
+            }
+        },
+        "create_snapshot": {
+            "name": "建立快照",
+            "description": "傳送指令至 vCenter／ESXi 主機以建立虛擬機器快照。關於快照的詳細資訊，請參閱 kb.vmware.com/s/article/1015180",
+            "fields": {
+                "host": {
+                    "name": "主機",
+                    "description": "虛擬機器所在的主機／vCenter"
+                },
+                "vm": {
+                    "name": "虛擬機器",
+                    "description": "虛擬機器名稱"
+                },
+                "name": {
+                    "name": "名稱",
+                    "description": "快照名稱"
+                },
+                "description": {
+                    "name": "描述",
+                    "description": "（選填）此快照的描述"
+                },
+                "memory": {
+                    "name": "記憶體",
+                    "description": "（選填）建立快照時包含虛擬機器記憶體"
+                },
+                "quiesce": {
+                    "name": "靜止",
+                    "description": "（選填）使虛擬機器的檔案系統靜止。僅在虛擬機器執行中且已安裝 VM Tools 時使用。"
+                }
+            }
+        },
+        "remove_snapshot": {
+            "name": "移除快照",
+            "description": "傳送指令至 vCenter／ESXi 主機以移除虛擬機器快照",
+            "fields": {
+                "host": {
+                    "name": "主機",
+                    "description": "虛擬機器所在的主機／vCenter"
+                },
+                "command": {
+                    "name": "指令",
+                    "description": "要移除哪一個快照"
+                },
+                "vm": {
+                    "name": "虛擬機器",
+                    "description": "虛擬機器名稱"
+                }
+            }
+        }
+    }
+}
